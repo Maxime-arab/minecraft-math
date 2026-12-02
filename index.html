@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عالم المكعبات: مغامرة الرياضيات</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;color:#fff;
+ background:linear-gradient(#6ab7ff 0,#bfe3ff 55%,#bfe3ff 100%) fixed;min-height:100vh;padding-bottom:90px;position:relative}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:70px;z-index:0;
+ background:
+  repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 4px,transparent 4px 32px),
+  linear-gradient(#5db646 0 22px,#7a4f2b 22px 100%);border-top:6px solid #3d8a2c}
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#3b3b3b;border:4px solid #1b1b1b;box-shadow:inset 0 0 0 3px #6d6d6d;padding:10px 14px}
+.top h1{font-size:20px;margin:0;text-shadow:2px 2px #000}
+.pill{background:#1b1b1b;padding:4px 10px;font-weight:bold;font-size:18px;white-space:nowrap}
+button{font:inherit;cursor:pointer}
+.btn{background:#7d7d7d;color:#fff;border:4px solid #1b1b1b;box-shadow:inset -4px -4px 0 #4a4a4a,inset 4px 4px 0 #b5b5b5;padding:10px 18px;font-size:20px;font-weight:bold;text-shadow:2px 2px #333}
+.btn:hover{background:#8f8f8f}.btn:active{transform:translateY(2px)}
+.btn.green{background:#4caf3a;box-shadow:inset -4px -4px 0 #2d7a22,inset 4px 4px 0 #8be07a}
+.icon{width:46px;height:46px;padding:0;font-size:22px}
+.intro{margin:14px 0;background:rgba(0,0,0,.45);padding:12px 14px;font-size:18px;line-height:1.7;border:3px solid #1b1b1b}
+.map{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:10px}
+@media(min-width:620px){.map{grid-template-columns:repeat(3,1fr)}}
+.tile{border:5px solid #1b1b1b;padding:14px 8px;text-align:center;color:#fff;font-weight:bold;position:relative;min-height:150px;
+ box-shadow:inset -6px -6px 0 rgba(0,0,0,.3),inset 6px 6px 0 rgba(255,255,255,.25);text-shadow:2px 2px #000}
+.tile .big{font-size:42px;display:block;margin-bottom:4px}
+.tile .nm{font-size:18px;display:block}
+.tile .st{display:block;margin-top:6px;font-size:20px;letter-spacing:2px}
+.tile .kk{display:block;font-size:15px;opacity:.95}
+.t0{background:repeating-linear-gradient(0deg,#5db646 0 8px,#4ea03a 8px 16px)}
+.t1{background:repeating-linear-gradient(45deg,#8a8a8a 0 12px,#777 12px 24px)}
+.t2{background:repeating-linear-gradient(90deg,#9c6b3a 0 14px,#855a2e 14px 28px)}
+.t3{background:repeating-linear-gradient(45deg,#2fc6c0 0 12px,#1fa8a3 12px 24px)}
+.t4{background:repeating-linear-gradient(0deg,#e8c431 0 10px,#cfa91f 10px 20px)}
+.t5{background:repeating-linear-gradient(90deg,#c0392b 0 12px,#a52d21 12px 24px)}
+.card{background:#c6c6c6;color:#222;border:5px solid #1b1b1b;box-shadow:inset -5px -5px 0 #8b8b8b,inset 5px 5px 0 #fff;padding:16px;margin-top:14px;text-shadow:none}
+.prog{display:flex;gap:6px;margin:10px 0}
+.prog i{flex:1;height:16px;background:#555;border:3px solid #1b1b1b}
+.prog i.on{background:#4caf3a}.prog i.cur{background:#f2c200}
+.q{font-size:24px;font-weight:bold;line-height:1.6;margin:6px 0 12px}
+.vis{display:flex;justify-content:center;align-items:flex-end;flex-wrap:wrap;gap:14px;margin:10px 0 16px;background:#e9e9e9;border:3px solid #8b8b8b;padding:12px}
+.grp{display:flex;align-items:flex-end;gap:6px}
+.rod{width:16px;height:120px;border:2px solid #1b1b1b;background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 2px,transparent 2px 12px),var(--c)}
+.cube{width:16px;height:16px;border:2px solid #1b1b1b;background:var(--c);box-shadow:inset -3px -3px 0 rgba(0,0,0,.25),inset 3px 3px 0 rgba(255,255,255,.35)}
+.ones{display:grid;grid-template-columns:repeat(2,18px);gap:4px;align-self:flex-end}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.opt{font-size:26px;padding:16px 8px;font-weight:bold;color:#fff;background:#7d7d7d;border:4px solid #1b1b1b;box-shadow:inset -5px -5px 0 #4a4a4a,inset 5px 5px 0 #b5b5b5;text-shadow:2px 2px #333}
+.opt:hover{background:#8f8f8f}
+.opt.ok{background:#3fae2f;box-shadow:inset -5px -5px 0 #2a7a1f,inset 5px 5px 0 #8be07a}
+.opt.bad{background:#c0392b;box-shadow:inset -5px -5px 0 #8a2419,inset 5px 5px 0 #ee8a7e;opacity:.85}
+.opt[disabled]{cursor:default}
+.shake{animation:sh .35s}
+@keyframes sh{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.msg{min-height:34px;font-size:20px;font-weight:bold;margin-top:12px;text-align:center}
+.msg.good{color:#1c7a10}.msg.warn{color:#a32414}
+.vert{direction:ltr;font-family:"Courier New",monospace;font-size:40px;font-weight:bold;line-height:1.15;text-align:right;display:inline-block;min-width:130px}
+.vert .ln{border-bottom:4px solid #222;padding-bottom:2px}
+.tbl{border-collapse:collapse;font-size:20px;background:#fff}
+.tbl th,.tbl td{border:3px solid #333;padding:8px 14px;text-align:center}
+.tbl th{background:#ffe9a8}
+.slots{direction:ltr;display:flex;gap:8px;justify-content:center;margin:8px 0}
+.slot{width:64px;height:58px;border:4px dashed #777;background:#fff;font-size:26px;font-weight:bold;display:flex;align-items:center;justify-content:center;color:#222}
+.slot.f{border-style:solid;border-color:#1b1b1b;background:#bff0b4}
+.ends{direction:ltr;display:flex;justify-content:space-between;font-size:15px;color:#444;padding:0 8px}
+.bank{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.bank .opt{width:84px;padding:12px 0}
+.grid{display:grid;direction:ltr;border:0}
+.gc{width:30px;height:30px;background:#9be37a;border:1px solid #fff}
+.row{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.final{text-align:center}
+.final .big{font-size:80px}
+.hidden{display:none}
+.conf{position:fixed;top:-20px;width:14px;height:14px;z-index:9;animation:fall linear forwards;border:2px solid #1b1b1b}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.small{font-size:14px;color:#335;margin-top:14px;text-align:center}
+.link{background:none;border:0;color:#235;text-decoration:underline;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top">
+  <h1>⛏️ عالم المكعبات: مغامرة الرياضيات</h1>
+  <div style="display:flex;gap:8px;align-items:center">
+   <span class="pill">🔑 <span id="keys">0</span></span>
+   <button class="btn icon" id="mute" aria-label="الصوت">🔊</button>
+  </div>
+ </div>
+
+ <div id="map">
+  <div class="intro">مرحباً أيها المغامر! 🧑‍🌾 في كل عالم أسئلة رياضيات. كل إجابة صحيحة من المحاولة الأولى تعطيك <b>مفتاحاً 🔑</b>. اجمع المفاتيح كلها لتفتح <b>صندوق الألماس 💎</b>.</div>
+  <div class="map" id="tiles"></div>
+  <div class="small"><button class="link" id="reset">مسح التقدم والبدء من جديد</button></div>
+ </div>
+
+ <div id="quiz" class="hidden">
+  <div class="card">
+   <div style="display:flex;justify-content:space-between;align-items:center">
+    <b id="wname"></b><button class="btn" id="back" style="font-size:16px;padding:6px 12px">رجوع</button>
+   </div>
+   <div class="prog" id="prog"></div>
+   <div class="q" id="prompt"></div>
+   <div class="vis" id="vis"></div>
+   <div id="answer"></div>
+   <div class="msg" id="msg"></div>
+  </div>
+ </div>
+
+ <div id="done" class="hidden">
+  <div class="card final">
+   <div class="big" id="dbig">🏆</div>
+   <h2 id="dtitle"></h2>
+   <p id="dtext" style="font-size:20px"></p>
+   <button class="btn green" id="dnext">العودة إلى الخريطة</button>
+  </div>
+ </div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- sound ---------- */
+let muted=false,ac=null;
+function tone(f,d,t,type,v,delay){
+ if(muted)return;
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  const o=ac.createOscillator(),g=ac.createGain();o.type=type||"square";o.frequency.value=f;
+  const s=ac.currentTime+(delay||0);g.gain.setValueAtTime(v||.12,s);g.gain.exponentialRampToValueAtTime(.001,s+d);
+  o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d)}catch(e){}
+}
+const sGood=()=>{tone(784,.12,0,"square",.1,0);tone(1047,.2,0,"square",.1,.1)};
+const sBad=()=>{tone(150,.25,0,"sawtooth",.15,0)};
+const sClick=()=>tone(440,.05,0,"square",.06,0);
+const sWin=()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.2,0,"square",.1,i*.13));
+$("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"🔇":"🔊"};
+
+/* ---------- arabic numbers ---------- */
+const U=["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة"];
+const T=["","عشرة","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"];
+function words(n){
+ const t=Math.floor(n/10),u=n%10;
+ if(n<10)return U[n];
+ if(u===0)return T[t];
+ if(t===1)return ["","أحد عشر","اثنا عشر","ثلاثة عشر","أربعة عشر","خمسة عشر","ستة عشر","سبعة عشر","ثمانية عشر","تسعة عشر"][u];
+ return U[u]+" و"+T[t];
+}
+const ITEMS=[["برتقالة","برتقالات"],["تفاحة","تفاحات"],["كرة","كرات"],["بيضة","بيضات"],["موزة","موزات"]];
+const cnt=(n,it)=>n+" "+((n>=3&&n<=10)?it[1]:it[0]);
+
+function options(correct,extra){
+ const set=[correct];
+ shuffle(extra||[]).forEach(x=>{if(x>0&&x<=(correct<100?99:999)&&!set.includes(x)&&set.length<4)set.push(x)});
+ let tries=0;
+ while(set.length<4&&tries++<200){const x=correct+pick([-10,-1,1,10,-2,2,-5,5,-3,3]);if(x>0&&!set.includes(x))set.push(x)}
+ return shuffle(set).map(v=>({label:String(v),val:v}));
+}
+
+/* ---------- visuals ---------- */
+const COLS=["#4a90e2","#d9382b","#8e44ad","#7f8c8d","#e67e22","#27ae60"];
+function blocksHTML(n,color){
+ const t=Math.floor(n/10),u=n%10;
+ let h='<div class="grp">';
+ for(let i=0;i<t;i++)h+='<div class="rod" style="--c:'+color+'"></div>';
+ h+='</div><div class="ones">';
+ for(let i=0;i<u;i++)h+='<div class="cube" style="--c:'+color+'"></div>';
+ return h+'</div>';
+}
+function vertHTML(a,op,b){
+ return '<div class="vert"><div>&nbsp;&nbsp;'+a+'</div><div class="ln">'+op+'&nbsp;'+b+'</div><div>=&nbsp;?</div></div>';
+}
+
+/* ---------- question generators (5 per world) ---------- */
+const WORLDS=[
+ {name:"عالم العشرات والآحاد",icon:"🌿",cls:"t0",sub:"العدّ والقيمة المكانية",gen:genPlace},
+ {name:"منجم الترتيب",icon:"⛏️",cls:"t1",sub:"ترتيب الأعداد",gen:genOrder},
+ {name:"ورشة العمليات",icon:"🔨",cls:"t2",sub:"الجمع والطرح العموديان",gen:genOps},
+ {name:"كهف الجدول",icon:"💎",cls:"t3",sub:"قراءة الجدول",gen:genTable},
+ {name:"قلعة الطول",icon:"🏰",cls:"t4",sub:"وحدة الطول",gen:genLength},
+ {name:"سوق القرية",icon:"🧺",cls:"t5",sub:"مسائل الجمع والطرح",gen:genProblems}
+];
+
+function numOpts(n){
+ const t=Math.floor(n/10),u=n%10;
+ const set=[n];
+ [u*10+t,n+10,n-10,n+1,n-1].forEach(x=>{if(x>=10&&x<100&&!set.includes(x)&&set.length<4)set.push(x)});
+ while(set.length<4){const x=rnd(11,99);if(!set.includes(x))set.push(x)}
+ return shuffle(set);
+}
+function genPlace(){
+ const out=[],used=[];
+ const types=shuffle(["num","word","num","word","num2"]);
+ types.forEach(ty=>{
+  let n;do{n=rnd(21,99)}while(used.includes(n)||n%10===0);used.push(n);
+  const col=pick(COLS),t=Math.floor(n/10),u=n%10;
+  const vis='<div class="grp" style="gap:18px">'+blocksHTML(n,col)+'</div>';
+  const how='العشرات: '+t+' ، الآحاد: '+u+' ← '+n;
+  if(ty==="num"){
+   out.push({prompt:"كم يساوي العدد الذي تمثله المكعبات؟",vis,opts:options(n,[n+10,n-10,t+u,u*10+t]),ans:n,hint:how});
+  }else if(ty==="word"){
+   out.push({prompt:"كيف نكتب عدد المكعبات بالحروف؟",vis,opts:numOpts(n).map(x=>({label:words(x),val:x})),ans:n,hint:how+" ← "+words(n)});
+  }else{
+   out.push({prompt:"أيّ عدد نكتبه «"+words(n)+"» بالأرقام؟",vis:'<div style="font-size:34px;font-weight:bold">'+words(n)+'</div>',opts:numOpts(n).map(x=>({label:String(x),val:x})),ans:n,hint:how});
+  }
+ });
+ return out;
+}
+function genOrder(){
+ const out=[];
+ for(let i=0;i<5;i++){
+  const asc=i!==3;
+  const set=new Set();while(set.size<4)set.add(rnd(10,99));
+  const nums=[...set];
+  out.push({order:true,asc,nums,prompt:asc?"رتّب الأعداد من الأصغر إلى الأكبر (تصاعدياً). اضغط الأعداد بالترتيب.":"رتّب الأعداد من الأكبر إلى الأصغر (تنازلياً). اضغط الأعداد بالترتيب.",hint:""});
+ }
+ return out;
+}
+function genOps(){
+ const out=[];
+ const mk=(a,op,b)=>{
+  const r=op==="+"?a+b:a-b;
+  const ex=op==="+"?[r+10,r-10,a-b>0?a-b:r+1,(a%10+b%10>9?r-10:r+1)]:[r+10,r-10,a+b,r+1];
+  out.push({prompt:"أنجز العملية عمودياً:",vis:vertHTML(a,op,b),opts:options(r,ex),ans:r,hint:a+" "+op+" "+b+" = "+r+" (ابدأ بالآحاد ثم العشرات)"});
+ };
+ for(let i=0;i<3;i++){let a=rnd(11,60),b=rnd(11,30);mk(a,"+",b)}
+ {let ta=rnd(5,9),tb=rnd(1,ta-1),ua=rnd(5,9),ub=rnd(1,ua-1);mk(ta*10+ua,"-",tb*10+ub)}
+ {let a=rnd(15,48),b=rnd(15,39);while(a%10+b%10<10)b=rnd(15,39);mk(a,"+",b)}
+ return shuffle(out);
+}
+const TB=[["السنة الأولى",12,15],["السنة الثانية",20,12],["السنة الثالثة",10,18]];
+function tableHTML(){
+ return '<table class="tbl"><tr><th>المستوى</th><th>عدد الذكور</th><th>عدد الإناث</th></tr>'+TB.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join("")+'</table>';
+}
+function genTable(){
+ const v=tableHTML(),out=[];
+ const lv=()=>pick([0,1,2]);
+ const all=[];
+ TB.forEach((r,i)=>{
+  all.push({prompt:"ما عدد الإناث في "+r[0]+"؟",ans:r[2],ex:[r[1],r[1]+r[2]],hint:"انظر إلى عمود الإناث في سطر "+r[0]});
+  all.push({prompt:"ما عدد الذكور في "+r[0]+"؟",ans:r[1],ex:[r[2],r[1]+r[2]],hint:"انظر إلى عمود الذكور في سطر "+r[0]});
+  all.push({prompt:"احسب المجموع الكلي لتلاميذ "+r[0]+".",ans:r[1]+r[2],ex:[Math.abs(r[1]-r[2]),r[1]+r[2]+10],hint:r[1]+" + "+r[2]+" = "+(r[1]+r[2])});
+ });
+ shuffle(all).slice(0,4).forEach(q=>out.push({prompt:q.prompt,vis:v,opts:options(q.ans,q.ex),ans:q.ans,hint:q.hint}));
+ out.push({prompt:"في أيّ سنة يكون عدد الذكور أكبر من عدد الإناث؟",vis:v,opts:[...TB.map(r=>({label:r[0],val:r[0]}))],ans:"السنة الثانية",hint:"20 أكبر من 12 في السنة الثانية",fixedOrder:true});
+ return shuffle(out);
+}
+function genLength(){
+ const out=[];
+ for(let i=0;i<5;i++){
+  let w=rnd(2,6),h=rnd(2,5);if(w===h)w++;
+  const side=i%2===0;
+  const cell=30;
+  let vis,prompt,ans,hint;
+  if(side){
+   vis='<div class="grid" style="grid-template-columns:repeat('+w+','+cell+'px);border:4px solid #d9382b">'+'<div class="gc"></div>'.repeat(w*h)+'</div>';
+   prompt="وحدة الطول هي ضلع المربع الصغير. كم وحدة طول الضلع الأفقي الأعلى للشكل؟";
+   ans=w;hint="عدّ المربعات الصغيرة على طول الضلع: "+w;
+  }else{
+   vis='<div class="grid" style="grid-template-columns:repeat('+w+','+cell+'px);border:4px solid #27ae60">'+'<div class="gc"></div>'.repeat(w*h)+'</div>';
+   prompt="وحدة الطول هي ضلع المربع الصغير. ما طول محيط الشكل الأخضر (مجموع أضلاعه الأربعة) بالوحدات؟";
+   ans=2*(w+h);hint="العرض "+w+" والارتفاع "+h+" ← "+w+" + "+h+" + "+w+" + "+h+" = "+ans;
+  }
+  out.push({prompt,vis,opts:options(ans,side?[w+1,w-1,h]:[w+h,w*h,ans+2,ans-2]),ans,hint});
+ }
+ return out;
+}
+function genProblems(){
+ const out=[];
+ const kinds=shuffle(["add","add","sub","sub","op"]);
+ kinds.forEach(k=>{
+  const it=pick(ITEMS),who=pick(["الأب","سامي","خالد","الجدّ","أحمد"]);
+  if(k==="add"){
+   const a=rnd(11,45),b=rnd(3,19),r=a+b;
+   out.push({prompt:"اشترى "+who+" "+cnt(a,it)+"، ثم زاده البائع "+cnt(b,it)+" هدية. كم "+it[0]+" أصبحت عند "+who+"؟",vis:'<div style="font-size:34px">🧑‍🌾 + 🧺</div>',opts:options(r,[a-b,r+10,r-10,a*2]),ans:r,hint:a+" + "+b+" = "+r});
+  }else if(k==="sub"){
+   const a=rnd(30,70),b=rnd(5,25),r=a-b;
+   out.push({prompt:"كان عند "+who+" "+cnt(a,it)+"، أعطى منها "+cnt(b,it)+" لصديقه. كم "+it[0]+" بقيت عنده؟",vis:'<div style="font-size:34px">🧑‍🌾 ➜ 🤝</div>',opts:options(r,[a+b,r+10,r-10]),ans:r,hint:a+" − "+b+" = "+r});
+  }else{
+   const a=rnd(15,40),b=rnd(5,19);
+   out.push({prompt:"كان عند "+who+" "+cnt(a,it)+"، ثم اشترى "+cnt(b,it)+" أخرى. أيّ عملية تحسب عدد الجميع؟",vis:'<div style="font-size:34px">❓</div>',opts:shuffle([a+" + "+b,a+" − "+b,b+" − "+a,a+" + "+a]).map(s=>({label:s,val:s})),ans:a+" + "+b,hint:"نضيف الأعداد: "+a+" + "+b+" = "+(a+b)});
+  }
+ });
+ return out;
+}
+
+/* ---------- progress ---------- */
+const KEY="mcmath-v1";
+let prog;try{prog=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){prog={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}}
+function totalKeys(){return Object.values(prog).reduce((s,w)=>s+(w.keys||0),0)}
+function stars(k){return k>=5?3:k>=3?2:1}
+
+function show(id){["map","quiz","done"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function drawMap(){
+ $("keys").textContent=totalKeys();
+ $("tiles").innerHTML="";
+ WORLDS.forEach((w,i)=>{
+  const p=prog[i];
+  const b=document.createElement("button");b.className="tile "+w.cls;
+  b.innerHTML='<span class="big">'+w.icon+'</span><span class="nm">'+w.name+'</span><span class="kk">'+w.sub+'</span>'+
+   (p?'<span class="st">'+"⭐".repeat(stars(p.keys))+'</span><span class="kk">🔑 '+p.keys+' / 5</span>':'<span class="st">▶</span>');
+  b.onclick=()=>{sClick();startWorld(i)};
+  $("tiles").appendChild(b);
+ });
+ if(Object.keys(prog).length===WORLDS.length){
+  const c=document.createElement("button");c.className="tile";c.style.background="linear-gradient(#1b1b1b,#333)";c.style.gridColumn="1/-1";c.style.minHeight="100px";
+  c.innerHTML='<span class="big">🧰</span><span class="nm">صندوق الألماس</span><span class="kk">اضغط لتفتحه</span>';
+  c.onclick=finalChest;$("tiles").appendChild(c);
+ }
+}
+
+/* ---------- quiz engine ---------- */
+let cur=null;
+function startWorld(i){
+ cur={w:i,qs:WORLDS[i].gen(),i:0,keys:0,mist:0};
+ $("wname").textContent=WORLDS[i].icon+" "+WORLDS[i].name;
+ show("quiz");render();
+}
+function drawProg(){
+ $("prog").innerHTML=cur.qs.map((_,k)=>'<i class="'+(k<cur.i?"on":k===cur.i?"cur":"")+'"></i>').join("");
+}
+function setMsg(t,c){$("msg").textContent=t;$("msg").className="msg "+(c||"")}
+function render(){
+ drawProg();setMsg("");
+ const q=cur.qs[cur.i];cur.first=true;cur.wrong=0;
+ $("prompt").textContent=q.prompt;
+ $("vis").innerHTML=q.vis||"";
+ $("vis").classList.toggle("hidden",!q.vis&&!q.order);
+ const A=$("answer");A.innerHTML="";
+ if(q.order){renderOrder(q,A);return}
+ const g=document.createElement("div");g.className="opts";
+ q.opts.forEach(o=>{
+  const b=document.createElement("button");b.className="opt";b.textContent=o.label;
+  b.onclick=()=>{
+   if(o.val===q.ans){
+    b.classList.add("ok");sGood();
+    g.querySelectorAll("button").forEach(x=>x.disabled=true);
+    finishQ(cur.first,"أحسنت! ✔");
+   }else{
+    b.classList.add("bad","shake");b.disabled=true;sBad();cur.first=false;cur.wrong++;cur.mist++;
+    setMsg(cur.wrong>=2?"تلميح: "+q.hint:"حاول مرة أخرى 💪","warn");
+    setTimeout(()=>b.classList.remove("shake"),400);
+   }
+  };
+  g.appendChild(b);
+ });
+ A.appendChild(g);
+}
+function renderOrder(q,A){
+ const target=q.asc?[...q.nums].sort((a,b)=>a-b):[...q.nums].sort((a,b)=>b-a);
+ let step=0;
+ $("vis").innerHTML='<div style="width:100%"><div class="ends"><span>'+(q.asc?"الأصغر":"الأكبر")+'</span><span>'+(q.asc?"الأكبر":"الأصغر")+'</span></div><div class="slots" id="slots">'+target.map(()=>'<div class="slot"></div>').join("")+'</div></div>';
+ const bank=document.createElement("div");bank.className="bank";
+ shuffle(q.nums).forEach(n=>{
+  const b=document.createElement("button");b.className="opt";b.textContent=n;
+  b.onclick=()=>{
+   if(n===target[step]){
+    sClick();const s=$("slots").children[step];s.textContent=n;s.classList.add("f");b.disabled=true;b.style.visibility="hidden";step++;
+    if(step===target.length){sGood();finishQ(cur.first,"ترتيب صحيح! ✔")}
+   }else{
+    sBad();cur.first=false;cur.mist++;b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),400);
+    setMsg("ليس هذا الآن. "+(q.asc?"ابحث عن الأصغر بين الباقي":"ابحث عن الأكبر بين الباقي"),"warn");
+   }
+  };
+  bank.appendChild(b);
+ });
+ A.appendChild(bank);
+}
+function finishQ(first,text){
+ if(first){cur.keys++;setMsg(text+" حصلت على 🔑","good")}else setMsg(text+" (حاول من المحاولة الأولى لتأخذ المفتاح)","good");
+ $("keys").textContent=totalKeys()+cur.keys-(prog[cur.w]?prog[cur.w].keys:0);
+ setTimeout(()=>{cur.i++;cur.i>=cur.qs.length?endWorld():render()},first?1100:1700);
+}
+function endWorld(){
+ const old=prog[cur.w];
+ if(!old||cur.keys>=old.keys)prog[cur.w]={keys:cur.keys};
+ save();
+ $("dbig").textContent=WORLDS[cur.w].icon;
+ $("dtitle").textContent="أنهيت "+WORLDS[cur.w].name+"!";
+ $("dtext").innerHTML="⭐".repeat(stars(cur.keys))+"<br>جمعت 🔑 "+cur.keys+" من 5"+(cur.keys<5?"<br>يمكنك إعادة العالم لتجمع كل المفاتيح.":"<br>رائع، كل المفاتيح!");
+ $("dnext").textContent="العودة إلى الخريطة";$("dnext").onclick=()=>{drawMap();show("map")};
+ sWin();confetti();show("done");
+}
+function finalChest(){
+ const k=totalKeys();
+ $("dbig").textContent="💎";
+ $("dtitle").textContent="فتحتَ صندوق الألماس!";
+ $("dtext").innerHTML="جمعت 🔑 "+k+" من 30.<br>"+(k>=30?"أنت بطل الرياضيات بلا أخطاء! 🏆":"أحسنت! أعد العوالم التي فيها أقل من 5 مفاتيح لتصبح بطلاً كاملاً.");
+ $("dnext").onclick=()=>{drawMap();show("map")};
+ sWin();confetti();show("done");
+}
+function confetti(){
+ for(let i=0;i<40;i++){const d=document.createElement("div");d.className="conf";
+  d.style.left=rnd(0,100)+"vw";d.style.background=pick(COLS.concat(["#f2c200"]));
+  d.style.animationDuration=(1.5+Math.random()*2)+"s";d.style.animationDelay=Math.random()*.6+"s";
+  document.body.appendChild(d);setTimeout(()=>d.remove(),4500)}
+}
+$("back").onclick=()=>{drawMap();show("map")};
+$("reset").onclick=()=>{if(confirm("هل تريد مسح كل التقدم؟")){prog={};save();drawMap()}};
+drawMap();
+</script>
+</body>
+</html>
