@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>قافلة قريش</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Segoe UI',Tahoma,'Noto Naskh Arabic',Arial,sans-serif;background:linear-gradient(#f9d98b,#f4b860 60%,#d9985a);min-height:100vh;color:#3b2410;user-select:none}
+#app{max-width:560px;margin:0 auto;padding:10px 12px 40px}
+h1{margin:6px 0;text-align:center;font-size:30px}
+.card{background:#fff8e6;border:4px solid #8a5a2b;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 4px 0 #6b4220}
+.btn{display:block;width:100%;font:inherit;font-size:22px;padding:12px;margin:8px 0;border:3px solid #6b4220;border-radius:12px;background:#ffe9b0;color:#3b2410;cursor:pointer;box-shadow:0 3px 0 #6b4220}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.ok{background:#8fd37a}.btn.no{background:#f08a7a;animation:sh .4s}
+.btn.good{background:#bfe8a8}.btn.bad{background:#f4b0a6}
+.btn.dis{opacity:.45;pointer-events:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.hud{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:bold}
+.road{position:relative;height:54px;margin:8px 0;background:repeating-linear-gradient(90deg,#c98f4f 0 20px,#b97f40 20px 40px);border-radius:10px;border:3px solid #6b4220;overflow:hidden}
+.cam{position:absolute;top:2px;font-size:36px;transition:right .8s;transform:scaleX(-1)}
+.flag{position:absolute;top:8px;left:6px;font-size:28px}
+.q{font-size:24px;line-height:1.9;text-align:center;margin:6px 0 10px;min-height:60px}
+.hint{background:#fff0b0;border:2px dashed #b8860b;border-radius:10px;padding:8px;margin:8px 0;font-size:18px;text-align:center}
+.st{display:flex;align-items:center;gap:10px;font-size:22px}
+.st .n{background:#8a5a2b;color:#fff;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;flex:none}
+.st small{display:block;font-size:15px;opacity:.8}
+.lock{opacity:.4;pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.chip{padding:10px 14px;font-size:20px;border:3px solid #6b4220;border-radius:10px;background:#ffe9b0;cursor:pointer}
+.chip.used{opacity:.3;pointer-events:none}
+.slots{min-height:50px;border:3px dashed #8a5a2b;border-radius:10px;padding:6px;margin:6px 0;display:flex;flex-direction:column;gap:6px;font-size:20px;text-align:center}
+.mute{background:none;border:0;font-size:26px;cursor:pointer}
+.big{font-size:80px;text-align:center}
+.badge{font-size:110px;text-align:center;animation:pop 1s infinite alternate}
+@keyframes pop{to{transform:scale(1.12) rotate(6deg)}}
+.stars{font-size:34px;text-align:center}
+.note{font-size:15px;text-align:center;opacity:.8}
+</style></head><body><div id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+// ---------- sound
+let muted=false,AC;
+function beep(f,d,t='sine',v=.15,when=0){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);const s=AC.currentTime+when;o.start(s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.stop(s+d)}catch(e){}}
+const sOk=()=>{beep(660,.15);beep(880,.2,'sine',.15,.12)};
+const sNo=()=>beep(150,.25,'square',.1);
+const sWin=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.25,'triangle',.15,i*.15));
+// ---------- save
+let S=JSON.parse(localStorage.getItem('qc1')||'{"stars":{},"cargo":0}');
+const save=()=>localStorage.setItem('qc1',JSON.stringify(S));
+// ---------- question builders
+const MC=(q,a,opts,hint)=>({t:'mc',q,a,opts,hint});
+const blank=(q,a,pool,hint)=>{let o=sh(pool.filter(x=>x!==a)).slice(0,3);o.push(a);return MC(q,a,sh(o),hint)};
+const TF=(q,a,hint,labs)=>({t:'tf',q,a,hint,labs});
+const pick=(arr,n)=>sh(arr).slice(0,n);
+// ---------- data (all from the exam sheets)
+const QW=['الشِّتَاءِ','الصَّيْفِ','الْبَيْتِ','جُوعٍ','خَوْفٍ'];
+const MW=['أَبِي','كَسَبَ','نَارًا','حَمَّالَةَ','حَبْلٌ','لَهَبٍ'];
+const HW=['رَحِمَهُ','الْأَمَانَةَ','عَلَّمْتَنِي','فَرِيضَةٌ','عِلْمًا'];
+const ayat=[['لِإِيلَافِ قُرَيْشٍ','قُرَيْشٍ'],['إِيلَافِهِمْ رِحْلَةَ الشِّتَاءِ وَالصَّيْفِ','قُرَيْشٍ'],['فَلْيَعْبُدُوا رَبَّ هَذَا الْبَيْتِ','قُرَيْشٍ'],['تَبَّتْ يَدَا أَبِي لَهَبٍ وَتَبَّ','الْمَسَدِ'],['مَا أَغْنَى عَنْهُ مَالُهُ وَمَا كَسَبَ','الْمَسَدِ'],['سَيَصْلَى نَارًا ذَاتَ لَهَبٍ','الْمَسَدِ']];
+const masadOrder=['تَبَّتْ يَدَا أَبِي لَهَبٍ وَتَبَّ','مَا أَغْنَى عَنْهُ مَالُهُ وَمَا كَسَبَ','سَيَصْلَى نَارًا ذَاتَ لَهَبٍ','وَامْرَأَتُهُ حَمَّالَةَ الْحَطَبِ','فِي جِيدِهَا حَبْلٌ مِنْ مَسَدٍ'];
+const tfs=[
+['أُحَافِظُ عَلَى الْأَمَانَةِ وَأُؤَدِّيهَا لِأَهْلِهَا',1],
+['كَانَتْ قُرَيْشٌ تَخْرُجُ لِلتِّجَارَةِ مَرَّةً وَاحِدَةً فِي السَّنَةِ',0],
+['دِينُنَا لَا يَحُثُّنَا عَلَى طَلَبِ الْعِلْمِ',0],
+['أُقَاطِعُ مَنْ يُقَاطِعُنِي مِنْ أَقَارِبِي',0],
+['كَانَ أَبُو لَهَبٍ لَا يُؤْذِي الرَّسُولَ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ',0],
+['طَلَبُ الْعِلْمِ يَكُونُ بِالْجِدِّ وَالِاجْتِهَادِ',1],
+['الزِّيَارَاتُ الْعَائِلِيَّةُ تُقَوِّي الْمَحَبَّةَ وَالِاحْتِرَامَ بَيْنَهُمْ',1],
+['أَقُولُ الصِّدْقَ لِمُعَلِّمَتِي فَقَطْ',0],
+['أَنَا طِفْلٌ مُسْلِمٌ أُحَافِظُ عَلَى الْأَمَانَةِ وَلَا أُضَيِّعُهَا',1],
+['كَانَتْ قُرَيْشٌ تَقُومُ بِرِحْلَةٍ وَاحِدَةٍ فِي الْعَامِ',0],
+['أَقْطَعُ صِلَةَ الرَّحِمِ وَلَا أَزُورُ أَقَارِبِي',0],
+['أَقُولُ الصِّدْقَ دَائِمًا',1],
+['الْإِيمَانُ بِاللهِ مِنْ أَرْكَانِ الْإِيمَانِ',1],
+['أَعْبُدُ اللهَ وَحْدَهُ لَا شَرِيكَ لَهُ',1],
+['طَلَبُ الْعِلْمِ وَاجِبٌ',1],
+['أَسْعَى فِي طَلَبِ الْعِلْمِ، لِأَنَّهُ نُورٌ وَسَعَادَةٌ',1],
+['إِذَا أَضَاعَ لِي أَحَدٌ أَمَانَتِي أُضِيعُ لَهُ أَمَانَتَهُ',0],
+['سُورَةُ الْمَسَدِ تَتَحَدَّثُ عَنْ أَبِي لَهَبٍ',1],
+['الْإِيمَانُ بِاللهِ أَوَّلُ أَرْكَانِ الْإِيمَانِ',1],
+['الْقُرْآنُ كَلَامُ الرَّسُولِ',0]];
+const beh=[['حِفْظُ الْأَمَانَةِ',1],['زِيَارَةُ الْأَقَارِبِ',1],['طَلَبُ الْعِلْمِ',1],['احْتِرَامُ الْمُعَلِّمِ',1],['قَطِيعَةُ الرَّحِمِ',0],['الْكَذِبُ عَلَى الْغَيْرِ',0],['الْعُنْفُ',0],['السَّرِقَةُ',0]];
+const pil=[['وَحْدَهُ لَا شَرِيكَ لَهُ','الْإِيمَانُ بِاللهِ'],['الْخَالِقُ الرَّازِقُ','الْإِيمَانُ بِاللهِ'],['جِبْرِيلُ عَلَيْهِ السَّلَامُ','الْإِيمَانُ بِالْمَلَائِكَةِ'],['الْقُرْآنُ الْكَرِيمُ','الْإِيمَانُ بِالْكُتُبِ'],['آدَمُ عَلَيْهِ السَّلَامُ','الْإِيمَانُ بِالرُّسُلِ'],['إِبْرَاهِيمُ عَلَيْهِ السَّلَامُ','الْإِيمَانُ بِالرُّسُلِ']];
+const pilCats=['الْإِيمَانُ بِاللهِ','الْإِيمَانُ بِالْمَلَائِكَةِ','الْإِيمَانُ بِالْكُتُبِ','الْإِيمَانُ بِالرُّسُلِ'];
+const STATIONS=[
+{n:'سُورَةُ قُرَيْشٍ',sub:'رِحْلَةُ الشِّتَاءِ إِلَى الْيَمَنِ',e:'❄️',mk:()=>{const q=[
+ blank('فَلْيَعْبُدُوا رَبَّ هَذَا ____','الْبَيْتِ'.replace(/^/,''),QW,'الْكَلِمَةُ هِيَ الْكَعْبَةُ'),
+ blank('إِيلَافِهِمْ رِحْلَةَ ____ وَالصَّيْفِ','الشِّتَاءِ',QW,'رِحْلَةُ الشِّتَاءِ إِلَى الْيَمَنِ'),
+ blank('إِيلَافِهِمْ رِحْلَةَ الشِّتَاءِ وَ____','الصَّيْفِ',QW,'رِحْلَةُ الصَّيْفِ إِلَى الشَّامِ'),
+ blank('الَّذِي أَطْعَمَهُمْ مِنْ ____','جُوعٍ',QW,'اللهُ أَطْعَمَهُمْ مِنْ ...'),
+ blank('وَآمَنَهُمْ مِنْ ____','خَوْفٍ',QW,'اللهُ آمَنَهُمْ مِنْ ...')];
+ q[0].a='الْبَيْتِ';return q}},
+{n:'سُورَةُ الْمَسَدِ',sub:'أَكْمِلِ الْآيَاتِ',e:'🔥',mk:()=>pick([
+ blank('تَبَّتْ يَدَا ____ لَهَبٍ وَتَبَّ','أَبِي',MW,'تَبَّتْ يَدَا ... لَهَبٍ'),
+ blank('مَا أَغْنَى عَنْهُ مَالُهُ وَمَا ____','كَسَبَ',MW,'وَمَا ... (جَمَعَ وَاكْتَسَبَ)'),
+ blank('سَيَصْلَى ____ ذَاتَ لَهَبٍ','نَارًا',MW,'سَيَصْلَى ... ذَاتَ لَهَبٍ'),
+ blank('وَامْرَأَتُهُ ____ الْحَطَبِ','حَمَّالَةَ',MW,'وَامْرَأَتُهُ ... الْحَطَبِ'),
+ blank('فِي جِيدِهَا ____ مِنْ مَسَدٍ','حَبْلٌ',MW,'فِي جِيدِهَا ... مِنْ مَسَدٍ')],5)},
+{n:'مِنْ أَيِّ سُورَةٍ؟',sub:'قُرَيْشٌ أَمِ الْمَسَدُ',e:'📜',mk:()=>pick(ayat,5).map(a=>MC('﴿ '+a[0]+' ﴾<br><small>مِنْ سُورَةِ…؟</small>','سُورَةُ '+a[1],['سُورَةُ قُرَيْشٍ','سُورَةُ الْمَسَدِ'],'الْمَسَدُ تَتَحَدَّثُ عَنْ أَبِي لَهَبٍ، وَقُرَيْشٌ عَنْ رِحْلَةِ الشِّتَاءِ وَالصَّيْفِ'))},
+{n:'أَبُو لَهَبٍ',sub:'قِصَّةُ عَمِّ الرَّسُولِ',e:'🌵',mk:()=>{const W=['أَبُو لَهَبٍ','يُؤْذِيهِ','الشَّوْكَ'];return[
+ blank('كَانَ ____ عَمَّ الرَّسُولِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ','أَبُو لَهَبٍ',['أَبُو لَهَبٍ','الشَّوْكَ','يُؤْذِيهِ','حَمَّالَةَ'],'الْمَسَدُ تَتَحَدَّثُ عَنْهُ'),
+ blank('عَمَّ الرَّسُولِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ وَكَانَ ____','يُؤْذِيهِ',['أَبُو لَهَبٍ','الشَّوْكَ','يُؤْذِيهِ','أَدِّ'],'كَانَ يَضُرُّهُ'),
+ blank('وَكَانَتِ امْرَأَتُهُ تَضَعُ ____ فِي طَرِيقِهِ','الشَّوْكَ',['أَبُو لَهَبٍ','الشَّوْكَ','يُؤْذِيهِ','الْكُتُبَ'],'تَضَعُ مَا يَجْرَحُ الْقَدَمَ'),
+ MC('مَا اسْمُ السُّورَةِ الَّتِي تَتَكَلَّمُ عَنْ أَبِي لَهَبٍ؟','سُورَةُ الْمَسَدِ',sh(['سُورَةُ قُرَيْشٍ','سُورَةُ الْمَسَدِ','سُورَةُ الْفَاتِحَةِ']),'هِيَ الَّتِي فِيهَا ﴿تَبَّتْ يَدَا أَبِي لَهَبٍ﴾'),
+ {t:'order',q:'رَتِّبْ آيَاتِ سُورَةِ الْمَسَدِ',items:masadOrder,hint:'تَبْدَأُ بِـ ﴿تَبَّتْ يَدَا أَبِي لَهَبٍ وَتَبَّ﴾ وَتَنْتَهِي بِـ ﴿حَبْلٌ مِنْ مَسَدٍ﴾'}]}},
+{n:'الْأَحَادِيثُ وَالدُّعَاءُ',sub:'أَكْمِلْ مَا قَالَ الرَّسُولُ ﷺ',e:'🕌',mk:()=>[
+ blank('مَنْ كَانَ يُؤْمِنُ بِاللهِ وَالْيَوْمِ الْآخِرِ فَلْيَصِلْ ____','رَحِمَهُ',HW,'صِلَةُ الرَّحِمِ'),
+ blank('أَدِّ ____ إِلَى مَنِ ائْتَمَنَكَ وَلَا تَخُنْ مَنْ خَانَكَ','الْأَمَانَةَ',HW,'حِفْظُ ... وَرَدُّهَا'),
+ blank('اللَّهُمَّ انْفَعْنِي بِمَا ____','عَلَّمْتَنِي',HW,'دُعَاءُ طَلَبِ الْعِلْمِ'),
+ blank('وَعَلِّمْنِي مَا يَنْفَعُنِي وَزِدْنِي ____','عِلْمًا',HW,'زِدْنِي ... '),
+ blank('طَلَبُ الْعِلْمِ ____ عَلَى كُلِّ مُسْلِمٍ','فَرِيضَةٌ',HW,'أَيْ وَاجِبٌ')]},
+{n:'مَاذَا تَعْنِي؟',sub:'رِحْلَةُ الصَّيْفِ إِلَى الشَّامِ',e:'☀️',mk:()=>[
+ MC('يَصِلُ رَحِمَهُ مَعْنَاهُ:','يَزُورُ أَقَارِبَهُ',sh(['يَزُورُ الْمَرِيضَ','يَزُورُ أَقَارِبَهُ','يَزُورُ أَصْدِقَاءَهُ']),'الرَّحِمُ هُمُ الْأَقَارِبُ'),
+ MC('الصِّدْقُ هُوَ:','قَوْلُ الْحَقِّ',sh(['قَوْلُ الزُّورِ','قَوْلُ الْبَاطِلِ','قَوْلُ الْحَقِّ']),'عَكْسُ الْكَذِبِ'),
+ MC('حِفْظُ الْأَمَانَةِ هِيَ:','رَدُّ الْأَمَانَةِ',sh(['أَضَعْتُ الْأَمَانَةَ','رَدُّ الْأَمَانَةِ','أَهْمِلُ الْأَمَانَةَ']),'أَرُدُّهَا لِأَهْلِهَا'),
+ MC('مَاذَا قَالَ رَسُولُ اللهِ ﷺ لِيَحُثَّنَا عَلَى طَلَبِ الْعِلْمِ؟','طَلَبُ الْعِلْمِ فَرِيضَةٌ عَلَى كُلِّ مُسْلِمٍ',sh(['طَلَبُ الْعِلْمِ فَرِيضَةٌ عَلَى كُلِّ مُسْلِمٍ','أَدِّ الْأَمَانَةَ إِلَى مَنِ ائْتَمَنَكَ','مَنْ كَانَ يُؤْمِنُ بِاللهِ فَلْيَصِلْ رَحِمَهُ']),'الْحَدِيثُ يَذْكُرُ الْعِلْمَ'),
+ MC('«الصِّدْقُ حَتَّى يُكْتَبَ عِنْدَ اللهِ صِدِّيقًا». مَاذَا نَتَعَلَّمُ؟','أَنْ أَصْدُقَ دَائِمًا',sh(['أَنْ أَصْدُقَ دَائِمًا','أَنْ أَكْذِبَ أَحْيَانًا','أَنْ أَقْطَعَ أَقَارِبِي']),'صِدِّيقًا مِنَ الصِّدْقِ')]},
+{n:'صَحِيحٌ أَمْ خَطَأٌ؟',sub:'حَقِّقْ كُلَّ عِبَارَةٍ',e:'⚖️',mk:()=>pick(tfs,6).map(x=>TF(x[0],x[1],'فَكِّرْ فِيمَا تَعَلَّمْتَ فِي الدَّرْسِ'))},
+{n:'سُلُوكٌ حَسَنٌ أَمْ سَيِّئٌ؟',sub:'أَخْضَرُ لِلْحَسَنِ وَأَحْمَرُ لِلسَّيِّئِ',e:'🎨',mk:()=>pick(beh,6).map(x=>TF(x[0],x[1],'هَلْ يُحِبُّهُ اللهُ وَرَسُولُهُ؟',['سُلُوكٌ حَسَنٌ 🟢','سُلُوكٌ سَيِّئٌ 🔴']))},
+{n:'أَرْكَانُ الْإِيمَانِ',sub:'إِلَى أَيِّ رُكْنٍ يَنْتَمِي؟',e:'⭐',mk:()=>pick(pil,5).map(p=>MC(p[0]+'<br><small>إِلَى أَيِّ رُكْنٍ يَنْتَمِي؟</small>',p[1],sh(pilCats),'الْخَالِقُ لِلهِ، وَجِبْرِيلُ مَلَكٌ، وَالْقُرْآنُ كِتَابٌ، وَآدَمُ وَإِبْرَاهِيمُ رَسُولَانِ'))}
+];
+// ---------- screens
+function home(){
+ const done=Object.keys(S.stars).length;
+ let h=`<div class="hud"><span>📦 ${S.cargo}</span><button class="mute" onclick="tm()">${muted?'🔇':'🔊'}</button></div>
+ <h1>🐪 قَافِلَةُ قُرَيْشٍ 🐪</h1><p class="note">مِنْ أَسْئِلَةِ اخْتِبَارَاتِ التَّرْبِيَةِ الْإِسْلَامِيَّةِ، السَّنَةُ الثَّانِيَةُ ابْتِدَائِي</p>
+ <div class="road"><div class="cam" style="right:${done/9*84}%">🐪</div><div class="flag">🕋</div></div>`;
+ STATIONS.forEach((s,i)=>{const st=S.stars[i];const open=i==0||S.stars[i-1];
+  h+=`<div class="card st ${open?'':'lock'}" onclick="play(${i})"><div class="n">${i+1}</div><div style="flex:1">${s.e} ${s.n}<small>${s.sub}</small></div><div>${st?'⭐'.repeat(st):open?'▶':'🔒'}</div></div>`});
+ if(done==9)h+=`<button class="btn" onclick="finish()">🕋 الْوُصُولُ إِلَى مَكَّةَ</button>`;
+ $('#app').innerHTML=h}
+function tm(){muted=!muted;home()}
+let cur,qs,qi,mist,tries,first,cargoGain;
+function play(i){if(!(i==0||S.stars[i-1]))return;cur=i;qs=STATIONS[i].mk();qi=0;mist=0;cargoGain=0;show()}
+function head(){const s=STATIONS[cur];return`<div class="hud"><span onclick="home()" style="cursor:pointer">⬅ الْخَرِيطَةُ</span><span>📦 ${S.cargo+cargoGain}</span><button class="mute" onclick="tm();show()">${muted?'🔇':'🔊'}</button></div>
+ <div class="road"><div class="cam" style="right:${((cur+qi/qs.length)/9)*84}%">🐪</div><div class="flag">🕋</div></div>
+ <div class="card"><div class="note">${s.e} ${s.n} · سُؤَالٌ ${qi+1} مِنْ ${qs.length}</div>`}
+function show(){
+ const q=qs[qi];tries=0;first=true;let h=head()+`<div class="q">${q.q}</div><div id="hint"></div>`;
+ if(q.t=='mc'){h+=q.opts.map((o,k)=>`<button class="btn" data-k="${k}" onclick="ans(this,${k})">${o}</button>`).join('')}
+ else if(q.t=='tf'){const l=q.labs||['صَحِيحٌ ✅','خَطَأٌ ❌'];h+=`<div class="row"><button class="btn good" onclick="ansTF(this,1)">${l[0]}</button><button class="btn bad" onclick="ansTF(this,0)">${l[1]}</button></div>`}
+ else{q.sh=sh(q.items);q.pos=0;h+=`<div class="slots" id="slots"></div><div class="chips">${q.sh.map((o,k)=>`<div class="chip" onclick="ord(this,${k})">${o}</div>`).join('')}</div>`}
+ $('#app').innerHTML=h+'</div>'}
+function wrong(el){mist++;tries++;first=false;sNo();el.classList.add('no');setTimeout(()=>el.classList.remove('no'),450);
+ if(tries>=2)$('#hint').innerHTML='<div class="hint">💡 '+qs[qi].hint+'</div>'}
+function right(el){sOk();if(first){S.cargo++;cargoGain++}el.classList&&el.classList.add('ok');
+ document.querySelectorAll('.btn').forEach(b=>b.classList.add('dis'));setTimeout(next,first?700:900)}
+function ans(el,k){const q=qs[qi];if(q.opts[k]===q.a)right(el);else wrong(el)}
+function ansTF(el,v){const q=qs[qi];if(v===q.a)right(el);else wrong(el)}
+function ord(el,k){const q=qs[qi];if(q.sh[k]===q.items[q.pos]){q.pos++;el.classList.add('used');$('#slots').innerHTML+=`<div>${q.pos}. ${q.sh[k]}</div>`;
+ if(q.pos==q.items.length){sOk();if(first){S.cargo++;cargoGain++}setTimeout(next,900)}}else wrong(el)}
+function next(){qi++;if(qi<qs.length)show();else{
+ const st=mist<=1?3:mist<=4?2:1;S.stars[cur]=Math.max(S.stars[cur]||0,st);save();sWin();
+ const last=cur==8;
+ $('#app').innerHTML=`<div class="card"><div class="big">📦</div><h1>وَصَلْنَا إِلَى مَحَطَّةٍ جَدِيدَةٍ!</h1><div class="stars">${'⭐'.repeat(st)}</div><p class="q">جَمَعْتَ ${cargoGain} مِنْ ${qs.length} حُمُولَةً</p>
+ ${cur==3?'<p class="q">🌴 وَصَلَتِ الْقَافِلَةُ إِلَى الْيَمَنِ، وَتَبْدَأُ الْآنَ رِحْلَةُ الصَّيْفِ إِلَى الشَّامِ</p>':''}
+ ${last?'<button class="btn" onclick="finish()">🕋 الْوُصُولُ إِلَى مَكَّةَ</button>':`<button class="btn" onclick="play(${cur+1})">الْمَحَطَّةُ التَّالِيَةُ ➡</button>`}
+ <button class="btn" onclick="play(${cur})">أُعِيدُ الْمَحَطَّةَ</button><button class="btn" onclick="home()">الْخَرِيطَةُ</button></div>`}}
+function finish(){sWin();setTimeout(()=>sWin(),700);
+ $('#app').innerHTML=`<div class="card"><div class="badge">🏅</div><h1>شَارَةُ الْأَمِينِ</h1><p class="q">وَصَلَتِ الْقَافِلَةُ إِلَى مَكَّةَ 🕋<br>أَنْتَ أَمِينٌ وَصَادِقٌ، وَتُحِبُّ الْعِلْمَ وَصِلَةَ الرَّحِمِ.<br>📦 حُمُولَتُكَ: ${S.cargo}</p>
+ <button class="btn" onclick="home()">الْخَرِيطَةُ</button><button class="btn" onclick="if(confirm('هَلْ تُرِيدُ الْبَدْءَ مِنْ جَدِيدٍ؟')){S={stars:{},cargo:0};save();home()}">رِحْلَةٌ جَدِيدَةٌ</button></div>`}
+home();
+</script></body></html>
